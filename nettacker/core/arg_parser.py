@@ -751,7 +751,7 @@ class ArgParser(ArgumentParser):
         if options.modules_extra_args:
             all_args = {}
             for args in options.modules_extra_args.split("&"):
-                value = args.split("=")[1]
+                key, value = args.split("=", 1)
                 if value.lower() == "true":
                     value = True
                 elif value.lower() == "false":
@@ -771,7 +771,7 @@ class ArgParser(ArgumentParser):
                         value = int(value)
                     except Exception:
                         pass
-                all_args[args.split("=")[0]] = value
+                all_args[key] = value
             options.modules_extra_args = all_args
 
         options.timeout = float(options.timeout)

@@ -81,3 +81,42 @@ def test_omitted_whitelist_stays_unrestricted(start_api):
 
     start_api.assert_called_once()
     assert start_api.call_args.args[0].api_client_whitelisted_ips == []
+
+
+@pytest.mark.parametrize(
+    ("raw_extra_args", "expected"),
+    [
+        ("token=abc==", {"token": "abc=="}),
+        ("url=https://example.com?a=1", {"url": "https://example.com?a=1"}),
+        ("empty=", {"empty": ""}),
+        (
+            'flag=true&count=42&ratio=1.5&payload={"k":"v=1"}',
+            {"flag": True, "count": 42, "ratio": 1.5, "payload": {"k": "v=1"}},
+        ),
+    ],
+)
+def test_modules_extra_args_preserves_equals_in_values(tmp_path, raw_extra_args, expected):
+    report_path = tmp_path / "report.json"
+    with (
+        patch.object(
+            ArgParser, "load_modules", return_value={"port_scan": {"profiles": []}, "all": {}}
+        ),
+        patch.object(
+            sys,
+            "argv",
+            [
+                "nettacker",
+                "-i",
+                "127.0.0.1",
+                "-m",
+                "port_scan",
+                "-o",
+                str(report_path),
+                "--modules-extra-args",
+                raw_extra_args,
+            ],
+        ),
+    ):
+        parser = ArgParser()
+
+    assert parser.arguments.modules_extra_args == expected
